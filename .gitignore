@@ -1,0 +1,4 @@
+build/
+v1_log/
+*.pdb
+*.lib

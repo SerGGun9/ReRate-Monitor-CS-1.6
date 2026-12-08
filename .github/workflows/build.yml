@@ -1,0 +1,38 @@
+# Builds ratemon_mm.dll and ratemon_vis.asi with zig on every push; the result is in the Actions tab.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install zig
+        run: pip install ziglang==0.17.1
+
+      - name: Build
+        run: |
+          sh build.sh
+          sh build_vis.sh
+
+      - name: Package
+        run: |
+          mkdir -p pkg/server/cstrike/addons/ratemon pkg/client/cstrike
+          cp build/ratemon_mm.dll pkg/server/cstrike/addons/ratemon/
+          cp build/ratemon_vis.asi pkg/client/
+          cp dist/ratemon_vis.cfg pkg/client/cstrike/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReRate-Monitor-${{ github.sha }}
+          path: pkg
